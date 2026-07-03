@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head><meta charset="UTF-8"><title>MSCC Send</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{width:360px;font-family:system-ui;background:#0f172a;color:#e2e8f0;padding:14px}
+h1{font-size:16px;margin-bottom:10px}
+.tabs{display:flex;gap:3px;margin-bottom:12px}
+.tab{flex:1;padding:7px;text-align:center;border-radius:6px;cursor:pointer;font-size:11px;font-weight:600;background:#1e293b;color:#94a3b8;border:none}
+.tab.active{background:#3b82f6;color:#fff}
+.card{background:#1e293b;border-radius:10px;padding:12px;margin-bottom:8px}
+.stat-row{display:flex;justify-content:space-between;align-items:center;margin-bottom:4px}
+.stat-val{font-size:22px;font-weight:700}.stat-lbl{font-size:10px;color:#64748b}
+.g{color:#22c55e}.b{color:#3b82f6}.a{color:#f59e0b}
+textarea,input,select{width:100%;padding:8px;border-radius:6px;border:1px solid #334155;background:#0f172a;color:#e2e8f0;font-size:12px;margin-bottom:6px;font-family:system-ui}
+textarea{resize:vertical;min-height:50px}
+button{padding:8px 14px;border-radius:6px;border:none;cursor:pointer;font-weight:600;font-size:12px}
+.btn-blue{background:#3b82f6;color:#fff;width:100%}.btn-amber{background:#f59e0b;color:#000;flex:1}
+.btn-red{background:#ef4444;color:#fff;flex:1}.hidden{display:none}
+.q-item{display:flex;justify-content:space-between;font-size:10px;padding:4px 0;border-bottom:1px solid #1e293b}
+.badge{display:inline-block;padding:2px 5px;border-radius:3px;font-size:9px;font-weight:600}
+.badge-ok{background:#22c55e33;color:#22c55e}.badge-wait{background:#f59e0b33;color:#f59e0b}.badge-err{background:#ef444433;color:#ef4444}
+</style></head>
+<body>
+<h1>📨 MSCC Send</h1>
+<div class="tabs">
+  <button class="tab active" data-tab="dash">📊 Stats</button>
+  <button class="tab" data-tab="send">✉️ Envoyer</button>
+  <button class="tab" data-tab="cfg">⚙️ Config</button>
+</div>
+<div id="dash">
+  <div class="card">
+    <div class="stat-row"><span class="stat-lbl">Envoyés</span><span class="stat-val b" id="stSent">0</span></div>
+    <div class="stat-row"><span class="stat-lbl">Ouverts</span><span class="stat-val g" id="stOpens">0</span></div>
+    <div class="stat-row"><span class="stat-lbl">Clics</span><span class="stat-val a" id="stClicks">0</span></div>
+  </div>
+  <div id="qPreview" class="card hidden"><p style="font-size:10px;color:#64748b;margin-bottom:6px">📋 File (<span id="qCount">0</span>)</p><div id="qItems"></div></div>
+</div>
+<div id="send" class="hidden">
+  <div class="card">
+    <label style="font-size:10px;color:#64748b">Destinataires</label>
+    <textarea id="recipients" placeholder="un email par ligne ou séparés par ;"></textarea>
+    <label style="font-size:10px;color:#64748b">Sujet</label>
+    <input id="subject" placeholder="Objet">
+    <label style="font-size:10px;color:#64748b">Message (HTML)</label>
+    <textarea id="body" rows="6">&lt;p&gt;Bonjour,&lt;/p&gt;&lt;p&gt;&lt;/p&gt;&lt;p&gt;—&lt;/p&gt;</textarea>
+    <button class="btn-blue" id="btnQueue">➕ Ajouter à la file</button>
+    <div style="margin-top:6px;display:flex;gap:6px">
+      <button class="btn-amber" id="btnStart">▶️ Démarrer</button>
+      <button class="btn-red" id="btnClear">🗑️ Vider</button>
+    </div>
+  </div>
+</div>
+<div id="cfg" class="hidden">
+  <div class="card">
+    <label style="font-size:10px;color:#64748b">Délai (secondes)</label>
+    <input type="number" id="cfgDelay" min="10" max="600" value="80">
+    <label style="font-size:10px;color:#64748b">Fenêtre horaire</label>
+    <div style="display:flex;gap:6px;align-items:center;margin-bottom:6px">
+      <input type="time" id="cfgStart" value="08:00" style="width:80px;margin:0">
+      <span style="font-size:11px;color:#64748b">→</span>
+      <input type="time" id="cfgEnd" value="22:00" style="width:80px;margin:0">
+    </div>
+    <label style="font-size:10px;color:#64748b">Campagne</label>
+    <select id="cfgCampaign">
+      <option value="vendirect">Vendirect.lu</option>
+      <option value="together">Together Immo</option>
+    </select>
+    <label style="font-size:10px;color:#64748b">Nom expéditeur</label>
+    <input id="cfgSender" value="Martin">
+    <button class="btn-blue" id="btnSaveCfg" style="margin-top:6px">💾 Enregistrer</button>
+  </div>
+</div>
+<script src="popup.js"></script>
+</body>
+</html>
