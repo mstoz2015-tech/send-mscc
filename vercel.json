@@ -1,1 +1,10 @@
-{ "functions": { "api/send.js": { "maxDuration": 60 } } }
+{
+  "functions": {
+    "api/send.js": {
+      "maxDuration": 60,
+      "memory": 512
+    }
+  },
+  "buildCommand": "npm install",
+  "outputDirectory": "."
+}
