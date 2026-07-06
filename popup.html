@@ -1,76 +1,155 @@
 <!DOCTYPE html>
 <html lang="fr">
-<head><meta charset="UTF-8"><title>MSCC Send</title>
+<head>
+<meta charset="UTF-8">
+<title>MSCC Send</title>
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
-body{width:360px;font-family:system-ui;background:#0f172a;color:#e2e8f0;padding:14px}
-h1{font-size:16px;margin-bottom:10px}
-.tabs{display:flex;gap:3px;margin-bottom:12px}
-.tab{flex:1;padding:7px;text-align:center;border-radius:6px;cursor:pointer;font-size:11px;font-weight:600;background:#1e293b;color:#94a3b8;border:none}
-.tab.active{background:#3b82f6;color:#fff}
-.card{background:#1e293b;border-radius:10px;padding:12px;margin-bottom:8px}
-.stat-row{display:flex;justify-content:space-between;align-items:center;margin-bottom:4px}
-.stat-val{font-size:22px;font-weight:700}.stat-lbl{font-size:10px;color:#64748b}
-.g{color:#22c55e}.b{color:#3b82f6}.a{color:#f59e0b}
-textarea,input,select{width:100%;padding:8px;border-radius:6px;border:1px solid #334155;background:#0f172a;color:#e2e8f0;font-size:12px;margin-bottom:6px;font-family:system-ui}
+body{width:400px;max-height:550px;font-family:system-ui,sans-serif;background:#f8fafc;color:#1e293b;font-size:13px}
+h1{font-size:17px;padding:14px 16px 10px;background:#fff;border-bottom:1px solid #e2e8f0;position:sticky;top:0;z-index:10}
+.tabs{display:flex;gap:0;background:#fff;border-bottom:1px solid #e2e8f0}
+.tab{flex:1;padding:9px 8px;text-align:center;cursor:pointer;font-size:11px;font-weight:600;color:#64748b;border:none;background:transparent;border-bottom:2px solid transparent}
+.tab.active{color:#2563eb;border-bottom-color:#2563eb}
+.tab-content{padding:12px}
+.card{background:#fff;border-radius:10px;padding:14px;margin-bottom:10px;border:1px solid #e2e8f0;box-shadow:0 1px 2px rgba(0,0,0,.04)}
+.stat-grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-bottom:10px}
+.stat-box{background:#f1f5f9;border-radius:8px;padding:10px;text-align:center}
+.stat-num{font-size:22px;font-weight:700}.stat-lbl{font-size:10px;color:#64748b;margin-top:2px}
+.blue{color:#2563eb}.green{color:#16a34a}.amber{color:#d97706}.red{color:#dc2626}
+
+.recipient-row{display:flex;align-items:center;justify-content:space-between;padding:8px 0;border-bottom:1px solid #f1f5f9;font-size:11px}
+.recipient-row .email{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#334155}
+.recipient-row .status{display:flex;gap:8px;align-items:center;font-size:10px}
+.recipient-row .badge{display:inline-flex;align-items:center;gap:3px;padding:2px 6px;border-radius:4px;font-weight:600;font-size:9px}
+.badge-open{background:#dcfce7;color:#166534}.badge-nope{background:#f1f5f9;color:#94a3b8}.badge-click{background:#fef3c7;color:#92400e}
+
+textarea,input,select{width:100%;padding:8px 10px;border-radius:6px;border:1px solid #e2e8f0;background:#fff;color:#1e293b;font-size:12px;margin-bottom:8px;font-family:system-ui}
 textarea{resize:vertical;min-height:50px}
-button{padding:8px 14px;border-radius:6px;border:none;cursor:pointer;font-weight:600;font-size:12px}
-.btn-blue{background:#3b82f6;color:#fff;width:100%}.btn-amber{background:#f59e0b;color:#000;flex:1}
-.btn-red{background:#ef4444;color:#fff;flex:1}.hidden{display:none}
-.q-item{display:flex;justify-content:space-between;font-size:10px;padding:4px 0;border-bottom:1px solid #1e293b}
-.badge{display:inline-block;padding:2px 5px;border-radius:3px;font-size:9px;font-weight:600}
-.badge-ok{background:#22c55e33;color:#22c55e}.badge-wait{background:#f59e0b33;color:#f59e0b}.badge-err{background:#ef444433;color:#ef4444}
-</style></head>
+button{padding:8px 14px;border-radius:6px;border:none;cursor:pointer;font-weight:600;font-size:12px;transition:all .15s}
+.btn-primary{background:#2563eb;color:#fff;width:100%}.btn-primary:hover{background:#1d4ed8}
+.btn-outline{background:#fff;color:#2563eb;border:1px solid #2563eb}
+.btn-danger{background:#fff;color:#dc2626;border:1px solid #dc2626}
+.btn-success{background:#16a34a;color:#fff}
+.btn-sm{padding:5px 10px;font-size:10px}
+.btn-row{display:flex;gap:8px;margin-top:8px}
+.hidden{display:none!important}
+
+.file-upload{border:2px dashed #e2e8f0;border-radius:8px;padding:20px;text-align:center;cursor:pointer;margin-bottom:8px;transition:.2s}
+.file-upload:hover{border-color:#2563eb;background:#f8faff}
+.file-upload p{font-size:11px;color:#64748b}
+.file-upload .icon{font-size:28px;margin-bottom:6px}
+.vars-hint{font-size:10px;color:#64748b;margin-bottom:8px;line-height:1.5}
+
+.campaign-item{display:flex;align-items:center;justify-content:space-between;padding:10px 0;border-bottom:1px solid #f1f5f9;font-size:12px}
+.campaign-item .name{font-weight:600}.campaign-item .user{color:#64748b;font-size:10px}
+
+.modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,.4);z-index:100;display:flex;align-items:center;justify-content:center}
+.modal{background:#fff;border-radius:12px;padding:20px;width:340px;max-height:90vh;overflow-y:auto;box-shadow:0 10px 30px rgba(0,0,0,.2)}
+.modal h3{font-size:15px;margin-bottom:12px}
+</style>
+</head>
 <body>
 <h1>📨 MSCC Send</h1>
+
 <div class="tabs">
-  <button class="tab active" data-tab="dash">📊 Stats</button>
+  <button class="tab active" data-tab="stats">📊 Stats</button>
   <button class="tab" data-tab="send">✉️ Envoyer</button>
-  <button class="tab" data-tab="cfg">⚙️ Config</button>
+  <button class="tab" data-tab="campaigns">📋 Campagnes</button>
+  <button class="tab" data-tab="config">⚙️</button>
 </div>
-<div id="dash">
-  <div class="card">
-    <div class="stat-row"><span class="stat-lbl">Envoyés</span><span class="stat-val b" id="stSent">0</span></div>
-    <div class="stat-row"><span class="stat-lbl">Ouverts</span><span class="stat-val g" id="stOpens">0</span></div>
-    <div class="stat-row"><span class="stat-lbl">Clics</span><span class="stat-val a" id="stClicks">0</span></div>
+
+<!-- STATS -->
+<div id="stats" class="tab-content">
+  <div class="stat-grid">
+    <div class="stat-box"><div class="stat-num blue" id="stSent">0</div><div class="stat-lbl">Envoyés</div></div>
+    <div class="stat-box"><div class="stat-num green" id="stOpens">0</div><div class="stat-lbl">Ouverts</div></div>
+    <div class="stat-box"><div class="stat-num amber" id="stClicks">0</div><div class="stat-lbl">Clics</div></div>
   </div>
-  <div id="qPreview" class="card hidden"><p style="font-size:10px;color:#64748b;margin-bottom:6px">📋 File (<span id="qCount">0</span>)</p><div id="qItems"></div></div>
-</div>
-<div id="send" class="hidden">
-  <div class="card">
-    <label style="font-size:10px;color:#64748b">Destinataires</label>
-    <textarea id="recipients" placeholder="un email par ligne ou séparés par ;"></textarea>
-    <label style="font-size:10px;color:#64748b">Sujet</label>
-    <input id="subject" placeholder="Objet">
-    <label style="font-size:10px;color:#64748b">Message (HTML)</label>
-    <textarea id="body" rows="6">&lt;p&gt;Bonjour,&lt;/p&gt;&lt;p&gt;&lt;/p&gt;&lt;p&gt;—&lt;/p&gt;</textarea>
-    <button class="btn-blue" id="btnQueue">➕ Ajouter à la file</button>
-    <div style="margin-top:6px;display:flex;gap:6px">
-      <button class="btn-amber" id="btnStart">▶️ Démarrer</button>
-      <button class="btn-red" id="btnClear">🗑️ Vider</button>
+  <div class="card" style="max-height:250px;overflow-y:auto">
+    <p style="font-size:11px;color:#64748b;margin-bottom:8px">👥 Derniers destinataires</p>
+    <div id="recipientList"><p style="color:#94a3b8;font-size:11px">Chargement...</p></div>
+  </div>
+  <div id="qPreview" class="hidden">
+    <div class="card">
+      <p style="font-size:11px;color:#64748b;margin-bottom:6px">📋 File d'attente (<span id="qCount">0</span>)</p>
+      <div id="qItems"></div>
     </div>
   </div>
 </div>
-<div id="cfg" class="hidden">
+
+<!-- SEND -->
+<div id="send" class="tab-content hidden">
   <div class="card">
-    <label style="font-size:10px;color:#64748b">Délai (secondes)</label>
+    <label style="font-size:11px;color:#64748b;margin-bottom:4px;display:block">Campagne</label>
+    <select id="sendCampaign" style="margin-bottom:10px"></select>
+
+    <!-- CSV Upload -->
+    <div class="file-upload" id="csvDrop">
+      <div class="icon">📎</div>
+      <p>Glissez un CSV ou cliquez pour uploader</p>
+      <p style="font-size:10px;color:#94a3b8">Colonnes: email, prenom, societe...</p>
+    </div>
+    <input type="file" id="csvInput" accept=".csv" class="hidden">
+    <p id="csvInfo" style="font-size:10px;color:#16a34a;margin-bottom:6px" class="hidden"></p>
+
+    <div class="vars-hint">
+      💡 Variables : <code>{email}</code> <code>{prenom}</code> <code>{societe}</code> — remplacées automatiquement
+    </div>
+
+    <label style="font-size:11px;color:#64748b;margin-bottom:4px;display:block">Sujet</label>
+    <input id="subject" placeholder="Bonjour {prenom}, découvrez...">
+
+    <label style="font-size:11px;color:#64748b;margin-bottom:4px;display:block">Message (HTML)</label>
+    <textarea id="body" rows="6">&lt;p&gt;Bonjour {prenom},&lt;/p&gt;&lt;p&gt;...&lt;/p&gt;&lt;p&gt;— Martin&lt;/p&gt;</textarea>
+
+    <button class="btn-primary" id="btnQueue">➕ Ajouter à la file</button>
+    <div class="btn-row">
+      <button class="btn-success" id="btnStart" style="flex:1">▶️ Démarrer</button>
+      <button class="btn-danger" id="btnClear">🗑️ Vider</button>
+    </div>
+  </div>
+</div>
+
+<!-- CAMPAIGNS -->
+<div id="campaigns" class="tab-content hidden">
+  <div class="card" style="max-height:300px;overflow-y:auto">
+    <div id="campaignList"><p style="color:#94a3b8;font-size:11px">Chargement...</p></div>
+  </div>
+  <button class="btn-outline" id="btnAddCampaign" style="margin-top:8px">➕ Nouvelle campagne</button>
+</div>
+
+<!-- CONFIG -->
+<div id="config" class="tab-content hidden">
+  <div class="card">
+    <label style="font-size:11px;color:#64748b;margin-bottom:4px;display:block">Délai (secondes)</label>
     <input type="number" id="cfgDelay" min="10" max="600" value="80">
-    <label style="font-size:10px;color:#64748b">Fenêtre horaire</label>
-    <div style="display:flex;gap:6px;align-items:center;margin-bottom:6px">
-      <input type="time" id="cfgStart" value="08:00" style="width:80px;margin:0">
-      <span style="font-size:11px;color:#64748b">→</span>
-      <input type="time" id="cfgEnd" value="22:00" style="width:80px;margin:0">
+    <label style="font-size:11px;color:#64748b;margin-bottom:4px;display:block;margin-top:8px">Fenêtre horaire</label>
+    <div style="display:flex;gap:6px;align-items:center;margin-bottom:8px">
+      <input type="time" id="cfgStart" value="08:00" style="width:90px;margin:0">
+      <span style="color:#64748b">→</span>
+      <input type="time" id="cfgEnd" value="22:00" style="width:90px;margin:0">
     </div>
-    <label style="font-size:10px;color:#64748b">Campagne</label>
-    <select id="cfgCampaign">
-      <option value="vendirect">Vendirect.lu</option>
-      <option value="together">Together Immo</option>
-    </select>
-    <label style="font-size:10px;color:#64748b">Nom expéditeur</label>
-    <input id="cfgSender" value="Martin">
-    <button class="btn-blue" id="btnSaveCfg" style="margin-top:6px">💾 Enregistrer</button>
+    <button class="btn-primary" id="btnSaveCfg">💾 Enregistrer</button>
   </div>
 </div>
+
+<!-- MODAL for campaign edit -->
+<div id="modalOverlay" class="modal-overlay hidden">
+  <div class="modal">
+    <h3 id="modalTitle">Nouvelle campagne</h3>
+    <input id="modId" placeholder="ID (ex: monprojet)" class="hidden">
+    <input id="modName" placeholder="Nom (ex: Mon Projet)">
+    <input id="modSmtp" placeholder="SMTP (ex: smtp.stackmail.com)">
+    <input id="modPort" placeholder="Port (ex: 465)" type="number">
+    <input id="modUser" placeholder="Email expéditeur">
+    <input id="modSender" placeholder="Nom expéditeur (ex: Martin)">
+    <div class="btn-row">
+      <button class="btn-primary" id="btnSaveCampaign" style="flex:1">💾 Sauvegarder</button>
+      <button class="btn-outline" id="btnCloseModal">Annuler</button>
+    </div>
+  </div>
+</div>
+
 <script src="popup.js"></script>
 </body>
 </html>

@@ -1,10 +1,10 @@
 {
   "manifest_version": 3,
-  "name": "MSCC Send — Email Sender",
-  "version": "1.0",
-  "description": "Envoi massif emails avec tracking, délais programmables et fenêtre horaire.",
+  "name": "MSCC Send",
+  "version": "2.0",
+  "description": "Envoi massif emails avec tracking, CSV & variables, campagnes personnalisables.",
   "permissions": ["storage", "alarms", "unlimitedStorage"],
-  "host_permissions": ["https://mscc-api.vercel.app/*", "https://vendirect.lu/*"],
+  "host_permissions": ["https://send.mscc.lu/*", "https://vendirect.lu/*", "https://*.supabase.co/*"],
   "background": { "service_worker": "background.js" },
   "action": { "default_popup": "popup.html", "default_title": "MSCC Send" },
   "icons": { "16": "icon16.png", "48": "icon48.png", "128": "icon128.png" }
