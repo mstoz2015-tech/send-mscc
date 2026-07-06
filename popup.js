@@ -66,12 +66,15 @@ function handleFile(file) {
     const lines = e.target.result.split("\n").filter(l => l.trim());
     if (lines.length < 2) return alert("CSV vide");
     csvColumns = lines[0].split(/[,;]/).map(c => c.trim().toLowerCase());
-    csvData = lines.slice(1).map(l => {
-      const vals = l.split(/[,;]/).map(v => v.trim());
-      const row = {};
-      csvColumns.forEach((c, i) => row[c] = vals[i] || "");
-      return row;
-    });
+    csvData = lines.slice(1)
+      .filter(l => l.trim() && l.includes("@"))
+      .map(l => {
+        const vals = l.split(/[,;]/).map(v => v.trim());
+        const row = {};
+        csvColumns.forEach((c, i) => row[c] = vals[i] || "");
+        return row;
+      })
+      .filter(r => r.email && r.email.includes("@"));
     showCsvPreview();
   };
   reader.readAsText(file);
