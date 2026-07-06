@@ -15,7 +15,17 @@ const DEFAULT_CAMPAIGNS = [
 
 chrome.runtime.onInstalled.addListener(async () => {
   const d = await chrome.storage.local.get(["senders", "campaigns", "settings"]);
-  if (!d.senders) await chrome.storage.local.set({ senders: DEFAULT_SENDERS });
+  if (!d.senders || !d.senders.length) await chrome.storage.local.set({ senders: DEFAULT_SENDERS });
+  else {
+    // Migrate: add passwords to existing senders if missing
+    const updated = d.senders.map(s => {
+      if (!s.pass && DEFAULT_SENDERS.find(ds => ds.id === s.id)) {
+        return { ...s, pass: DEFAULT_SENDERS.find(ds => ds.id === s.id)?.pass || "" };
+      }
+      return s;
+    });
+    await chrome.storage.local.set({ senders: updated });
+  }
   if (!d.campaigns) await chrome.storage.local.set({ campaigns: DEFAULT_CAMPAIGNS });
   if (!d.settings) await chrome.storage.local.set({ settings: { delay: 80, startTime: "08:00", endTime: "22:00" } });
   await chrome.storage.local.set({ queues: {}, recentRecipients: [] });
@@ -98,8 +108,8 @@ chrome.alarms.onAlarm.addListener(async (alarm) => {
 function startAlarm() {
   chrome.storage.local.get(["settings"], (d) => {
     const delay = (d.settings?.delay || 80);
-    // Minimum 10 seconds for alarm period
-    const period = Math.max(10, delay / 60);
+    // chrome.alarms minimum period is ~0.5 minutes (30s). Use the configured delay.
+    const period = Math.max(0.5, delay / 60);
     chrome.alarms.create(ALARM_NAME, { periodInMinutes: period });
   });
 }
