@@ -2,146 +2,23 @@
 <html lang="fr"><head><meta charset="UTF-8"><title>MSCC Send</title>
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
-body{width:520px;max-height:620px;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;background:#fff;color:#202124;font-size:14px}
-h1{font-size:20px;font-weight:400;padding:18px 24px 14px;letter-spacing:-0.3px;color:#1a73e8}
-.tabs{display:flex;padding:0 20px;gap:4px;border-bottom:1px solid #e8eaed}
-.tab{padding:12px 16px;cursor:pointer;font-size:13px;font-weight:500;color:#5f6368;border:none;background:transparent;border-bottom:2px solid transparent;transition:all .2s}
-.tab:hover{color:#1a73e8;background:#f8f9fa}
-.tab.active{color:#1a73e8;border-bottom-color:#1a73e8}
-.tab-content{padding:20px 24px;overflow-y:auto;max-height:500px}
-.card{background:#fff;border-radius:10px;padding:20px;margin-bottom:14px;border:1px solid #e8eaed}
-.stat-grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:14px;margin-bottom:14px}
-.stat-box{background:#f8f9fa;border-radius:10px;padding:16px;text-align:center;border:1px solid #e8eaed}
-.stat-num{font-size:28px;font-weight:400;letter-spacing:-0.5px}
-.stat-lbl{font-size:12px;color:#5f6368;margin-top:4px;text-transform:uppercase;letter-spacing:0.5px}
+body{width:300px;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;background:#fff;color:#202124;font-size:14px;padding:20px;text-align:center}
+h1{font-size:18px;font-weight:400;color:#1a73e8;margin-bottom:16px}
+.stats{display:flex;gap:12px;justify-content:center;margin-bottom:20px}
+.stat{text-align:center}.stat b{font-size:22px;font-weight:400;display:block}.stat span{font-size:10px;color:#5f6368;text-transform:uppercase}
 .blue{color:#1a73e8}.green{color:#0d904f}.amber{color:#e37400}
-
-textarea,input,select{width:100%;padding:12px 14px;border-radius:8px;border:1px solid #dadce0;background:#fff;color:#202124;font-size:14px;margin-bottom:12px;font-family:inherit;transition:border .2s}
-textarea:focus,input:focus,select:focus{outline:none;border-color:#1a73e8;box-shadow:0 0 0 2px rgba(26,115,232,.15)}
-textarea{resize:vertical;min-height:60px}
-select{appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12'%3E%3Cpath d='M3 5l3 3 3-3' fill='%235f6368'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 12px center;padding-right:32px}
-button{padding:12px 22px;border-radius:8px;border:none;cursor:pointer;font-weight:500;font-size:14px;transition:all .2s;font-family:inherit}
-.btn-primary{background:#1a73e8;color:#fff;width:100%}.btn-primary:hover{background:#1557b0;box-shadow:0 1px 3px rgba(0,0,0,.15)}
-.btn-outline{background:#fff;color:#1a73e8;border:1px solid #dadce0}.btn-outline:hover{background:#f8f9fa}
-.btn-danger{color:#d93025;border:1px solid #dadce0;background:#fff}.btn-danger:hover{background:#fce8e6}
-.btn-success{background:#0d904f;color:#fff}.btn-success:hover{background:#0a7a42}
-.btn-sm{padding:6px 14px;font-size:12px}.btn-row{display:flex;gap:10px;margin-top:10px}
-.hidden{display:none!important}
-
-.file-upload{border:2px dashed #dadce0;border-radius:10px;padding:28px;text-align:center;cursor:pointer;margin-bottom:12px;transition:.2s;background:#f8f9fa}
-.file-upload:hover{border-color:#1a73e8;background:#e8f0fe}.file-upload p{font-size:13px;color:#5f6368;margin-top:6px}.file-upload .icon{font-size:36px}
-
-.item-row{display:flex;align-items:center;justify-content:space-between;padding:14px 0;border-bottom:1px solid #f1f3f4;font-size:14px}
-.item-name{font-weight:500}.item-sub{color:#5f6368;font-size:12px;margin-top:3px}
-.vars-hint{font-size:12px;color:#5f6368;margin-bottom:12px;background:#f8f9fa;padding:10px 12px;border-radius:8px}
-.camp-card{cursor:pointer;padding:14px;border-radius:10px;margin-bottom:8px;border:1px solid #e8eaed;transition:.2s}
-.camp-card:hover{border-color:#1a73e8;box-shadow:0 1px 3px rgba(0,0,0,.08)}
-.camp-card .camp-name{font-weight:500;font-size:14px}.camp-card .camp-meta{color:#5f6368;font-size:12px;margin-top:4px}
-.camp-card .camp-stats{display:flex;gap:14px;margin-top:8px;font-size:12px;color:#5f6368}
-
-/* Rich text editor */
-.editor-toolbar{display:flex;gap:2px;padding:6px;background:#f8f9fa;border:1px solid #dadce0;border-bottom:none;border-radius:8px 8px 0 0}
-.editor-toolbar button{width:32px;height:32px;padding:0;display:flex;align-items:center;justify-content:center;background:transparent;border-radius:4px;font-size:14px;color:#5f6368;cursor:pointer;border:none}
-.editor-toolbar button:hover{background:#e8eaed;color:#202124}
-.editor-toolbar button.active{background:#e8f0fe;color:#1a73e8}
-.editor-body{min-height:120px;max-height:200px;overflow-y:auto;padding:12px 14px;border:1px solid #dadce0;border-top:none;border-radius:0 0 8px 8px;font-size:14px;line-height:1.5;outline:none}
-.editor-body:focus{border-color:#1a73e8;box-shadow:0 0 0 2px rgba(26,115,232,.15)}
-.editor-body:empty:before{content:attr(placeholder);color:#9aa0a6}
-
-.modal-overlay{position:fixed;inset:0;background:rgba(32,33,36,.5);z-index:100;display:flex;align-items:center;justify-content:center}
-.modal{background:#fff;border-radius:12px;padding:28px;width:400px;max-height:85vh;overflow-y:auto;box-shadow:0 4px 20px rgba(0,0,0,.2)}
-.modal h3{font-size:18px;font-weight:500;margin-bottom:18px}
-.modal label{font-size:12px;color:#5f6368;display:block;margin-bottom:6px;margin-top:12px}
-.modal input,.modal select{margin-bottom:0}
-.modal input,.modal select{margin-bottom:0}
+button{padding:14px 28px;border-radius:8px;border:none;cursor:pointer;font-weight:500;font-size:15px;width:100%;background:#1a73e8;color:#fff;transition:.2s}
+button:hover{background:#1557b0}
+.queue-info{font-size:11px;color:#5f6368;margin-top:12px}
 </style></head>
 <body>
-<h1>MSCC Send</h1>
-<div class="tabs">
-  <button class="tab active" data-tab="stats">Stats</button>
-  <button class="tab" data-tab="send">Envoyer</button>
-  <button class="tab" data-tab="campaigns">Campagnes</button>
-  <button class="tab" data-tab="senders">Expéditeurs</button>
-  <button class="tab" data-tab="config">Paramètres</button>
+<h1>📨 MSCC Send</h1>
+<div class="stats">
+  <div class="stat"><b class="blue" id="stSent">0</b><span>Envoyés</span></div>
+  <div class="stat"><b class="green" id="stOpens">0</b><span>Ouverts</span></div>
+  <div class="stat"><b class="amber" id="stClicks">0</b><span>Clics</span></div>
 </div>
-
-<!-- STATS -->
-<div id="stats" class="tab-content">
-  <div class="stat-grid">
-    <div class="stat-box"><div class="stat-num blue" id="stSent">0</div><div class="stat-lbl">Envoyés</div></div>
-    <div class="stat-box"><div class="stat-num green" id="stOpens">0</div><div class="stat-lbl">Ouverts</div></div>
-    <div class="stat-box"><div class="stat-num amber" id="stClicks">0</div><div class="stat-lbl">Clics</div></div>
-  </div>
-  <div id="campaignStatsList"></div>
-  <div id="queuePanel" class="hidden"><div class="card"><p style="font-size:12px;color:#5f6368;margin-bottom:8px">Files d'envoi actives</p><div id="allQueues"></div></div></div>
-</div>
-
-<!-- SEND -->
-<div id="send" class="tab-content hidden">
-  <div class="card">
-    <label style="font-size:11px;color:#5f6368;display:block;margin-bottom:6px">Campagne</label>
-    <select id="sendCampaign" style="margin-bottom:12px" onchange="onCampaignSelect()"></select>
-    <div class="file-upload" id="csvDrop"><div class="icon">📎</div><p>Importer un fichier CSV</p></div>
-    <input type="file" id="csvInput" accept=".csv" class="hidden">
-    <p id="csvInfo" style="font-size:11px;color:#0d904f;margin-bottom:8px" class="hidden"></p>
-    <div id="csvPreview" class="hidden" style="background:#f8f9fa;border-radius:6px;padding:8px;margin-bottom:10px;max-height:150px;overflow:auto"><table id="csvRows" style="width:100%;border-collapse:collapse;font-size:11px"></table></div>
-    <div class="vars-hint">💡 Variables disponibles : <code>{email}</code> <code>{prenom}</code> <code>{societe}</code> — remplacées automatiquement</div>
-    <label style="font-size:11px;color:#5f6368;display:block;margin-bottom:6px">Objet</label>
-    <input id="subject" placeholder="Bonjour {prenom}, découvrez...">
-    <label style="font-size:12px;color:#5f6368;display:block;margin-bottom:6px">Message</label>
-    <div class="editor-toolbar">
-      <button onclick="execCmd('bold')" title="Gras"><b>B</b></button>
-      <button onclick="execCmd('italic')" title="Italique"><i>I</i></button>
-      <button onclick="execCmd('insertUnorderedList')" title="Liste">•</button>
-      <button onclick="insertLink()" title="Lien">🔗</button>
-    </div>
-    <div id="editorBody" class="editor-body" contenteditable="true" placeholder="Bonjour {prenom}, ..."></div>
-    <button class="btn-primary" id="btnQueue">Ajouter à la file d'envoi</button>
-    <div class="btn-row">
-      <button class="btn-success" id="btnStart" style="flex:1">Démarrer l'envoi</button>
-      <button class="btn-danger" id="btnClear">Vider la file</button>
-    </div>
-  </div>
-</div>
-
-<!-- CAMPAIGNS -->
-<div id="campaigns" class="tab-content hidden">
-  <div id="campaignList" style="max-height:340px;overflow-y:auto"></div>
-  <button class="btn-outline" id="btnAddCampaign" style="margin-top:10px;width:100%">+ Nouvelle campagne</button>
-</div>
-
-<!-- SENDERS -->
-<div id="senders" class="tab-content hidden">
-  <div id="senderList" style="max-height:340px;overflow-y:auto"></div>
-  <button class="btn-outline" id="btnAddSender" style="margin-top:10px;width:100%">+ Nouvel expéditeur</button>
-</div>
-
-<!-- CONFIG -->
-<div id="config" class="tab-content hidden">
-  <div class="card">
-    <label style="font-size:11px;color:#5f6368;display:block;margin-bottom:6px">Délai entre chaque email</label>
-    <input type="number" id="cfgDelay" min="10" max="600" value="80" style="width:100px">
-    <span style="font-size:11px;color:#5f6368;margin-left:8px">secondes</span>
-    <label style="font-size:11px;color:#5f6368;display:block;margin-bottom:6px;margin-top:14px">Fenêtre horaire d'envoi</label>
-    <div style="display:flex;gap:8px;align-items:center;margin-bottom:12px">
-      <input type="time" id="cfgStart" value="08:00" style="width:110px;margin:0">
-      <span style="color:#5f6368">→</span>
-      <input type="time" id="cfgEnd" value="22:00" style="width:110px;margin:0">
-    </div>
-    <button class="btn-primary" id="btnSaveCfg">Enregistrer les paramètres</button>
-  </div>
-</div>
-
-<!-- MODAL -->
-<div id="modalOverlay" class="modal-overlay hidden">
-  <div class="modal">
-    <h3 id="modalTitle"></h3>
-    <div id="modalFields"></div>
-    <div class="btn-row" style="margin-top:16px">
-      <button class="btn-primary" id="btnModalSave" style="flex:1">Enregistrer</button>
-      <button class="btn-outline" id="btnModalClose">Annuler</button>
-    </div>
-  </div>
-</div>
+<button id="btnOpen">Ouvrir l'application</button>
+<div class="queue-info" id="queueInfo"></div>
 <script src="popup.js"></script>
 </body></html>
