@@ -1,10 +1,7 @@
-// MSCC Send v2 — Popup
-let csvData = [];
-let csvColumns = [];
-let csvFileName = "";
+// MSCC Send v2.1 — Popup
+let csvData = [], csvColumns = [], csvFileName = "";
 
 document.addEventListener("DOMContentLoaded", () => {
-  // Tabs
   document.querySelectorAll(".tab").forEach(t => {
     t.addEventListener("click", () => {
       document.querySelectorAll(".tab").forEach(x => x.classList.remove("active"));
@@ -30,26 +27,26 @@ document.addEventListener("DOMContentLoaded", () => {
       delay: parseInt(document.getElementById("cfgDelay").value) || 80,
       startTime: document.getElementById("cfgStart").value,
       endTime: document.getElementById("cfgEnd").value,
-      activeCampaign: document.getElementById("sendCampaign").value
     }}, () => alert("✅ Sauvegardé"));
   });
 
-  // CSV upload
-  const drop = document.getElementById("csvDrop");
-  const input = document.getElementById("csvInput");
+  // CSV
+  const drop = document.getElementById("csvDrop"), input = document.getElementById("csvInput");
   drop.addEventListener("click", () => input.click());
   drop.addEventListener("dragover", e => { e.preventDefault(); drop.style.borderColor = "#2563eb"; });
   drop.addEventListener("dragleave", () => { drop.style.borderColor = "#e2e8f0"; });
   drop.addEventListener("drop", e => { e.preventDefault(); handleFile(e.dataTransfer.files[0]); });
   input.addEventListener("change", e => { if (e.target.files[0]) handleFile(e.target.files[0]); });
 
-  // Queue buttons
+  // Queue
   document.getElementById("btnQueue").addEventListener("click", addToQueue);
   document.getElementById("btnStart").addEventListener("click", () => {
-    chrome.runtime.sendMessage({ action: "startSending" }, () => alert("▶️ Envoi démarré"));
+    const cid = document.getElementById("sendCampaign").value;
+    chrome.runtime.sendMessage({ action: "startSending", campaignId: cid }, () => alert("▶️ Envoi démarré pour la campagne"));
   });
   document.getElementById("btnClear").addEventListener("click", () => {
-    if (confirm("Vider la file ?")) chrome.runtime.sendMessage({ action: "clearQueue" }, refreshStats);
+    const cid = document.getElementById("sendCampaign").value;
+    if (confirm("Vider la file ?")) chrome.runtime.sendMessage({ action: "clearQueue", campaignId: cid }, refreshStats);
   });
 
   // Campaign modal
@@ -58,6 +55,7 @@ document.addEventListener("DOMContentLoaded", () => {
   document.getElementById("btnSaveCampaign").addEventListener("click", saveCampaign);
 
   refreshStats();
+  setInterval(refreshStats, 10000);
 });
 
 function handleFile(file) {
@@ -80,20 +78,12 @@ function handleFile(file) {
 }
 
 function showCsvPreview() {
-  const info = document.getElementById("csvInfo");
-  const preview = document.getElementById("csvPreview");
-  const rows = document.getElementById("csvRows");
-
+  const info = document.getElementById("csvInfo"), preview = document.getElementById("csvPreview"), rows = document.getElementById("csvRows");
   info.innerHTML = "📄 <b>" + csvFileName + "</b> — " + csvData.length + " contacts — colonnes : <code>" + csvColumns.join(", ") + "</code>";
-  info.classList.remove("hidden");
-  preview.classList.remove("hidden");
-
-  // Show first 5 rows preview
-  const headerHtml = "<tr style='font-weight:600'>" + csvColumns.map(c => "<td style='padding:2px 6px;border-bottom:1px solid #e2e8f0'>" + c + "</td>").join("") + "</tr>";
-  const bodyHtml = csvData.slice(0, 5).map(r =>
-    "<tr>" + csvColumns.map(c => "<td style='padding:2px 6px;font-size:10px;max-width:120px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap'>" + (r[c] || "") + "</td>").join("") + "</tr>"
-  ).join("");
-  rows.innerHTML = headerHtml + bodyHtml;
+  info.classList.remove("hidden"); preview.classList.remove("hidden");
+  const h = "<tr style='font-weight:600'>" + csvColumns.map(c => "<td style='padding:2px 6px;border-bottom:1px solid #e2e8f0'>" + c + "</td>").join("") + "</tr>";
+  const b = csvData.slice(0, 5).map(r => "<tr>" + csvColumns.map(c => "<td style='padding:2px 6px;font-size:10px;max-width:100px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap'>" + (r[c]||"") + "</td>").join("") + "</tr>").join("");
+  rows.innerHTML = h + b;
 }
 
 function clearCsv() {
@@ -104,32 +94,26 @@ function clearCsv() {
 }
 
 function addToQueue() {
-  const campaign = document.getElementById("sendCampaign").value;
+  const cid = document.getElementById("sendCampaign").value;
   const subject = document.getElementById("subject").value;
   const body = document.getElementById("body").value;
   if (!subject) return alert("Sujet requis");
-
   let recipients = [];
   if (csvData.length > 0) {
     recipients = csvData.filter(r => r.email && r.email.includes("@")).map(r => {
       let s = subject, b = body;
-      csvColumns.forEach(c => { s = s.replace(new RegExp("{"+c+"}","gi"), r[c] || ""); b = b.replace(new RegExp("{"+c+"}","gi"), r[c] || ""); });
-      return { id: Date.now()+"_"+Math.random().toString(36).substr(2,5), to: r.email, subject: s, body: b, status: "pending" };
+      csvColumns.forEach(c => { s = s.replace(new RegExp("{"+c+"}","gi"), r[c]||""); b = b.replace(new RegExp("{"+c+"}","gi"), r[c]||""); });
+      return { id: Date.now()+"_"+Math.random().toString(36).substr(2,5), to: r.email, subject: s, body: b };
     });
   } else {
-    const raw = prompt("Collez les adresses email (une par ligne) :");
+    const raw = prompt("Collez les adresses email :");
     if (!raw) return;
-    recipients = raw.split(/[\n,;]+/).map(e => e.trim()).filter(e => e.includes("@")).map(to => ({
-      id: Date.now()+"_"+Math.random().toString(36).substr(2,5), to, subject, body, status: "pending"
-    }));
+    recipients = raw.split(/[\n,;]+/).map(e => e.trim()).filter(e => e.includes("@")).map(to => ({ id: Date.now()+"_"+Math.random().toString(36).substr(2,5), to, subject, body }));
   }
-
-  if (!recipients.length) return alert("Aucune adresse valide");
-  chrome.runtime.sendMessage({ action: "addToQueue", emails: recipients }, res => {
-    alert("✅ " + res.queued + " emails ajoutés");
-    clearCsv();
-    document.getElementById("subject").value = "";
-    refreshStats();
+  if (!recipients.length) return alert("Aucune adresse");
+  chrome.runtime.sendMessage({ action: "addToQueue", campaignId: cid, emails: recipients }, res => {
+    alert("✅ " + res.queued + " emails dans la file");
+    clearCsv(); document.getElementById("subject").value = ""; refreshStats();
   });
 }
 
@@ -139,96 +123,84 @@ function refreshStats() {
     document.getElementById("stOpens").textContent = s.opens || 0;
     document.getElementById("stClicks").textContent = s.clicks || 0;
   });
-  chrome.runtime.sendMessage({ action: "getQueue" }, d => {
-    const p = document.getElementById("qPreview"), items = document.getElementById("qItems");
-    if (!d || !d.queue.length) { p.classList.add("hidden"); return; }
-    p.classList.remove("hidden");
-    document.getElementById("qCount").textContent = d.queue.length;
-    items.innerHTML = d.queue.slice(0, 5).map(e => {
-      const b = e.status === "sent" ? "badge-open" : e.status === "sending" ? "badge-click" : "badge-nope";
-      return '<div style="font-size:10px;display:flex;justify-content:space-between;padding:3px 0"><span>'+e.to.substring(0,30)+'</span><span class="badge '+b+'">'+(e.status==="sent"?"✓":e.status==="sending"?"...":"⏳")+'</span></div>';
-    }).join("");
-  });
-
-  // Load recent recipients with status from stored data
-  chrome.storage.local.get(["recentRecipients"], (d) => {
-    const list = d.recentRecipients || [];
-    const div = document.getElementById("recipientList");
-    if (!list.length) { div.innerHTML = '<p style="color:#94a3b8;font-size:11px">Aucun envoi récent</p>'; return; }
-    div.innerHTML = list.slice(0, 20).map(r => {
-      const openBadge = r.opened ? '<span class="badge badge-open">👁 Ouvert</span>' : '<span class="badge badge-nope">—</span>';
-      const clickBadge = r.clicked ? '<span class="badge badge-click">🔗 Clic</span>' : '';
-      return '<div class="recipient-row"><span class="email" title="'+r.email+'">'+r.email+'</span><span class="status">'+openBadge+clickBadge+'</span></div>';
-    }).join("");
+  chrome.runtime.sendMessage({ action: "getAllQueues" }, (d) => {
+    if (!d || !d.queues) return;
+    const container = document.getElementById("allQueues");
+    if (!container) return;
+    let html = "";
+    const entries = Object.entries(d.queues);
+    if (!entries.length || entries.every(([,q]) => !q.items || !q.items.length)) {
+      container.innerHTML = '<p style="color:#94a3b8;font-size:11px">Aucune file active</p>';
+      return;
+    }
+    entries.forEach(([cid, q]) => {
+      if (!q.items || !q.items.length) return;
+      html += '<div style="margin-bottom:8px;padding:8px;background:#f1f5f9;border-radius:6px">';
+      html += '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px"><b style="font-size:11px">'+cid+'</b>';
+      html += '<span style="font-size:10px;color:'+(q.sending?'#16a34a':'#64748b')+'">'+(q.sending?'⏳ En cours':'⏸️ En pause')+' — '+q.items.length+' emails</span></div>';
+      html += '<div style="display:flex;gap:4px">';
+      if (!q.sending) html += '<button class="btn-success btn-sm start-q" data-cid="'+cid+'">▶️</button>';
+      else html += '<button class="btn-outline btn-sm stop-q" data-cid="'+cid+'">⏹️</button>';
+      html += '<button class="btn-danger btn-sm clear-q" data-cid="'+cid+'">🗑️</button></div></div>';
+    });
+    container.innerHTML = html;
+    container.querySelectorAll(".start-q").forEach(b => b.addEventListener("click", () => {
+      chrome.runtime.sendMessage({ action: "startSending", campaignId: b.dataset.cid }, refreshStats);
+    }));
+    container.querySelectorAll(".stop-q").forEach(b => b.addEventListener("click", () => {
+      chrome.runtime.sendMessage({ action: "stopSending", campaignId: b.dataset.cid }, refreshStats);
+    }));
+    container.querySelectorAll(".clear-q").forEach(b => b.addEventListener("click", () => {
+      if (confirm("Vider ?")) chrome.runtime.sendMessage({ action: "clearQueue", campaignId: b.dataset.cid }, refreshStats);
+    }));
   });
 }
 
 function loadCampaignsForSend() {
-  chrome.runtime.sendMessage({ action: "getCampaigns" }, (campaigns) => {
+  chrome.runtime.sendMessage({ action: "getCampaigns" }, (camps) => {
     const sel = document.getElementById("sendCampaign");
-    chrome.runtime.sendMessage({ action: "getSettings" }, (s) => {
-      sel.innerHTML = campaigns.map(c => '<option value="'+c.id+'"'+(s&&s.activeCampaign===c.id?' selected':'')+'>'+c.name+' ('+c.user+')</option>').join("");
-    });
+    sel.innerHTML = camps.map(c => '<option value="'+c.id+'">'+c.name+'</option>').join("");
   });
 }
 
 function refreshCampaigns() {
-  chrome.runtime.sendMessage({ action: "getCampaigns" }, (campaigns) => {
-    const div = document.getElementById("campaignList");
-    div.innerHTML = campaigns.map(c =>
+  chrome.runtime.sendMessage({ action: "getCampaigns" }, (camps) => {
+    document.getElementById("campaignList").innerHTML = camps.map(c =>
       '<div class="campaign-item"><div><span class="name">'+c.name+'</span><br><span class="user">'+c.user+'</span></div><div style="display:flex;gap:4px"><button class="btn-outline btn-sm edit-camp" data-id="'+c.id+'">✏️</button><button class="btn-danger btn-sm del-camp" data-id="'+c.id+'">🗑️</button></div></div>'
     ).join("");
     document.querySelectorAll(".edit-camp").forEach(b => b.addEventListener("click", () => {
-      chrome.runtime.sendMessage({ action: "getCampaigns" }, (camps) => {
-        openModal(camps.find(c => c.id === b.dataset.id));
-      });
+      chrome.runtime.sendMessage({ action: "getCampaigns" }, (all) => openModal(all.find(c => c.id === b.dataset.id)));
     }));
     document.querySelectorAll(".del-camp").forEach(b => b.addEventListener("click", () => {
-      if (confirm("Supprimer cette campagne ?")) {
-        chrome.runtime.sendMessage({ action: "deleteCampaign", id: b.dataset.id }, refreshCampaigns);
-      }
+      if (confirm("Supprimer ?")) chrome.runtime.sendMessage({ action: "deleteCampaign", id: b.dataset.id }, () => { refreshCampaigns(); loadCampaignsForSend(); });
     }));
   });
 }
 
-function openModal(campaign) {
+// Modal
+function openModal(camp) {
   document.getElementById("modalOverlay").classList.remove("hidden");
-  if (campaign) {
-    document.getElementById("modalTitle").textContent = "Modifier campagne";
-    document.getElementById("modId").value = campaign.id;
-    document.getElementById("modId").classList.remove("hidden");
-    document.getElementById("modName").value = campaign.name;
-    document.getElementById("modSmtp").value = campaign.smtp;
-    document.getElementById("modPort").value = campaign.port;
-    document.getElementById("modUser").value = campaign.user;
-    document.getElementById("modSender").value = campaign.senderName;
+  if (camp) {
+    document.getElementById("modalTitle").textContent = "Modifier"; document.getElementById("modId").value = camp.id;
+    document.getElementById("modName").value = camp.name; document.getElementById("modSmtp").value = camp.smtp;
+    document.getElementById("modPort").value = camp.port; document.getElementById("modUser").value = camp.user;
+    document.getElementById("modSender").value = camp.senderName;
   } else {
-    document.getElementById("modalTitle").textContent = "Nouvelle campagne";
-    document.getElementById("modId").value = "";
-    document.getElementById("modId").classList.remove("hidden");
-    document.getElementById("modName").value = "";
-    document.getElementById("modSmtp").value = "smtp.stackmail.com";
-    document.getElementById("modPort").value = "465";
-    document.getElementById("modUser").value = "";
-    document.getElementById("modSender").value = "Martin";
+    document.getElementById("modalTitle").textContent = "Nouvelle campagne"; document.getElementById("modId").value = "";
+    document.getElementById("modName").value = ""; document.getElementById("modSmtp").value = "smtp.stackmail.com";
+    document.getElementById("modPort").value = "465"; document.getElementById("modUser").value = ""; document.getElementById("modSender").value = "Martin";
   }
 }
-
 function closeModal() { document.getElementById("modalOverlay").classList.add("hidden"); }
-
 function saveCampaign() {
-  const id = document.getElementById("modId").value || document.getElementById("modName").value.toLowerCase().replace(/\s+/g,"-");
-  const campaign = {
-    id, name: document.getElementById("modName").value,
-    smtp: document.getElementById("modSmtp").value,
-    port: parseInt(document.getElementById("modPort").value) || 465,
-    user: document.getElementById("modUser").value,
+  const camp = {
+    id: document.getElementById("modId").value || document.getElementById("modName").value.toLowerCase().replace(/\s+/g,"-"),
+    name: document.getElementById("modName").value, smtp: document.getElementById("modSmtp").value,
+    port: parseInt(document.getElementById("modPort").value)||465, user: document.getElementById("modUser").value,
     senderName: document.getElementById("modSender").value
   };
-  if (!campaign.name || !campaign.user) return alert("Nom et email requis");
-  chrome.runtime.sendMessage({ action: "saveCampaign", campaign }, () => {
-    closeModal(); refreshCampaigns(); loadCampaignsForSend();
-  });
+  if (!camp.name||!camp.user) return alert("Nom et email requis");
+  chrome.runtime.sendMessage({ action: "saveCampaign", campaign: camp }, () => { closeModal(); refreshCampaigns(); loadCampaignsForSend(); });
 }
 
-chrome.runtime.onMessage.addListener(m => { if (m.action === "queueUpdated") refreshStats(); });
+chrome.runtime.onMessage.addListener(m => { if (m.action === "queuesUpdated") refreshStats(); });
