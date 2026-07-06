@@ -2,48 +2,57 @@
 <html lang="fr"><head><meta charset="UTF-8"><title>MSCC Send</title>
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
-body{width:400px;max-height:560px;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;background:#fff;color:#202124;font-size:13px}
-h1{font-size:18px;font-weight:400;padding:16px 20px 12px;letter-spacing:-0.3px;color:#1a73e8}
-.tabs{display:flex;padding:0 16px;gap:2px;border-bottom:1px solid #e8eaed}
-.tab{padding:10px 14px;cursor:pointer;font-size:12px;font-weight:500;color:#5f6368;border:none;background:transparent;border-bottom:2px solid transparent;transition:all .2s}
+body{width:520px;max-height:620px;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;background:#fff;color:#202124;font-size:14px}
+h1{font-size:20px;font-weight:400;padding:18px 24px 14px;letter-spacing:-0.3px;color:#1a73e8}
+.tabs{display:flex;padding:0 20px;gap:4px;border-bottom:1px solid #e8eaed}
+.tab{padding:12px 16px;cursor:pointer;font-size:13px;font-weight:500;color:#5f6368;border:none;background:transparent;border-bottom:2px solid transparent;transition:all .2s}
 .tab:hover{color:#1a73e8;background:#f8f9fa}
 .tab.active{color:#1a73e8;border-bottom-color:#1a73e8}
-.tab-content{padding:16px 20px;overflow-y:auto;max-height:460px}
-.card{background:#fff;border-radius:8px;padding:16px;margin-bottom:12px;border:1px solid #e8eaed}
-.stat-grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px;margin-bottom:12px}
-.stat-box{background:#f8f9fa;border-radius:8px;padding:12px;text-align:center;border:1px solid #e8eaed}
-.stat-num{font-size:24px;font-weight:400;letter-spacing:-0.5px}
-.stat-lbl{font-size:11px;color:#5f6368;margin-top:4px;text-transform:uppercase;letter-spacing:0.5px}
+.tab-content{padding:20px 24px;overflow-y:auto;max-height:500px}
+.card{background:#fff;border-radius:10px;padding:20px;margin-bottom:14px;border:1px solid #e8eaed}
+.stat-grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:14px;margin-bottom:14px}
+.stat-box{background:#f8f9fa;border-radius:10px;padding:16px;text-align:center;border:1px solid #e8eaed}
+.stat-num{font-size:28px;font-weight:400;letter-spacing:-0.5px}
+.stat-lbl{font-size:12px;color:#5f6368;margin-top:4px;text-transform:uppercase;letter-spacing:0.5px}
 .blue{color:#1a73e8}.green{color:#0d904f}.amber{color:#e37400}
 
-textarea,input,select{width:100%;padding:10px 12px;border-radius:6px;border:1px solid #dadce0;background:#fff;color:#202124;font-size:13px;margin-bottom:10px;font-family:inherit;transition:border .2s}
+textarea,input,select{width:100%;padding:12px 14px;border-radius:8px;border:1px solid #dadce0;background:#fff;color:#202124;font-size:14px;margin-bottom:12px;font-family:inherit;transition:border .2s}
 textarea:focus,input:focus,select:focus{outline:none;border-color:#1a73e8;box-shadow:0 0 0 2px rgba(26,115,232,.15)}
 textarea{resize:vertical;min-height:60px}
-select{appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12'%3E%3Cpath d='M3 5l3 3 3-3' fill='%235f6368'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 10px center;padding-right:30px}
-button{padding:10px 20px;border-radius:6px;border:none;cursor:pointer;font-weight:500;font-size:13px;transition:all .2s;font-family:inherit}
+select{appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12'%3E%3Cpath d='M3 5l3 3 3-3' fill='%235f6368'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 12px center;padding-right:32px}
+button{padding:12px 22px;border-radius:8px;border:none;cursor:pointer;font-weight:500;font-size:14px;transition:all .2s;font-family:inherit}
 .btn-primary{background:#1a73e8;color:#fff;width:100%}.btn-primary:hover{background:#1557b0;box-shadow:0 1px 3px rgba(0,0,0,.15)}
 .btn-outline{background:#fff;color:#1a73e8;border:1px solid #dadce0}.btn-outline:hover{background:#f8f9fa}
 .btn-danger{color:#d93025;border:1px solid #dadce0;background:#fff}.btn-danger:hover{background:#fce8e6}
 .btn-success{background:#0d904f;color:#fff}.btn-success:hover{background:#0a7a42}
-.btn-sm{padding:6px 12px;font-size:11px}.btn-row{display:flex;gap:8px;margin-top:8px}
+.btn-sm{padding:6px 14px;font-size:12px}.btn-row{display:flex;gap:10px;margin-top:10px}
 .hidden{display:none!important}
 
-.file-upload{border:2px dashed #dadce0;border-radius:8px;padding:24px;text-align:center;cursor:pointer;margin-bottom:10px;transition:.2s;background:#f8f9fa}
-.file-upload:hover{border-color:#1a73e8;background:#e8f0fe}.file-upload p{font-size:12px;color:#5f6368;margin-top:4px}.file-upload .icon{font-size:32px}
+.file-upload{border:2px dashed #dadce0;border-radius:10px;padding:28px;text-align:center;cursor:pointer;margin-bottom:12px;transition:.2s;background:#f8f9fa}
+.file-upload:hover{border-color:#1a73e8;background:#e8f0fe}.file-upload p{font-size:13px;color:#5f6368;margin-top:6px}.file-upload .icon{font-size:36px}
 
-.item-row{display:flex;align-items:center;justify-content:space-between;padding:12px 0;border-bottom:1px solid #f1f3f4;font-size:13px}
-.item-name{font-weight:500}.item-sub{color:#5f6368;font-size:11px;margin-top:2px}
-.vars-hint{font-size:11px;color:#5f6368;margin-bottom:10px;background:#f8f9fa;padding:8px 10px;border-radius:6px}
-.camp-card{cursor:pointer;padding:12px;border-radius:8px;margin-bottom:8px;border:1px solid #e8eaed;transition:.2s}
+.item-row{display:flex;align-items:center;justify-content:space-between;padding:14px 0;border-bottom:1px solid #f1f3f4;font-size:14px}
+.item-name{font-weight:500}.item-sub{color:#5f6368;font-size:12px;margin-top:3px}
+.vars-hint{font-size:12px;color:#5f6368;margin-bottom:12px;background:#f8f9fa;padding:10px 12px;border-radius:8px}
+.camp-card{cursor:pointer;padding:14px;border-radius:10px;margin-bottom:8px;border:1px solid #e8eaed;transition:.2s}
 .camp-card:hover{border-color:#1a73e8;box-shadow:0 1px 3px rgba(0,0,0,.08)}
-.camp-card .camp-name{font-weight:500;font-size:13px}.camp-card .camp-meta{color:#5f6368;font-size:11px;margin-top:3px}
-.camp-card .camp-stats{display:flex;gap:12px;margin-top:6px;font-size:11px;color:#5f6368}
-.camp-card .camp-stats span{display:flex;align-items:center;gap:3px}
+.camp-card .camp-name{font-weight:500;font-size:14px}.camp-card .camp-meta{color:#5f6368;font-size:12px;margin-top:4px}
+.camp-card .camp-stats{display:flex;gap:14px;margin-top:8px;font-size:12px;color:#5f6368}
+
+/* Rich text editor */
+.editor-toolbar{display:flex;gap:2px;padding:6px;background:#f8f9fa;border:1px solid #dadce0;border-bottom:none;border-radius:8px 8px 0 0}
+.editor-toolbar button{width:32px;height:32px;padding:0;display:flex;align-items:center;justify-content:center;background:transparent;border-radius:4px;font-size:14px;color:#5f6368;cursor:pointer;border:none}
+.editor-toolbar button:hover{background:#e8eaed;color:#202124}
+.editor-toolbar button.active{background:#e8f0fe;color:#1a73e8}
+.editor-body{min-height:120px;max-height:200px;overflow-y:auto;padding:12px 14px;border:1px solid #dadce0;border-top:none;border-radius:0 0 8px 8px;font-size:14px;line-height:1.5;outline:none}
+.editor-body:focus{border-color:#1a73e8;box-shadow:0 0 0 2px rgba(26,115,232,.15)}
+.editor-body:empty:before{content:attr(placeholder);color:#9aa0a6}
 
 .modal-overlay{position:fixed;inset:0;background:rgba(32,33,36,.5);z-index:100;display:flex;align-items:center;justify-content:center}
-.modal{background:#fff;border-radius:12px;padding:24px;width:360px;max-height:85vh;overflow-y:auto;box-shadow:0 4px 20px rgba(0,0,0,.2)}
-.modal h3{font-size:16px;font-weight:500;margin-bottom:16px;color:#202124}
-.modal label{font-size:11px;color:#5f6368;display:block;margin-bottom:4px;margin-top:10px}
+.modal{background:#fff;border-radius:12px;padding:28px;width:400px;max-height:85vh;overflow-y:auto;box-shadow:0 4px 20px rgba(0,0,0,.2)}
+.modal h3{font-size:18px;font-weight:500;margin-bottom:18px}
+.modal label{font-size:12px;color:#5f6368;display:block;margin-bottom:6px;margin-top:12px}
+.modal input,.modal select{margin-bottom:0}
 .modal input,.modal select{margin-bottom:0}
 </style></head>
 <body>
@@ -79,8 +88,14 @@ button{padding:10px 20px;border-radius:6px;border:none;cursor:pointer;font-weigh
     <div class="vars-hint">💡 Variables disponibles : <code>{email}</code> <code>{prenom}</code> <code>{societe}</code> — remplacées automatiquement</div>
     <label style="font-size:11px;color:#5f6368;display:block;margin-bottom:6px">Objet</label>
     <input id="subject" placeholder="Bonjour {prenom}, découvrez...">
-    <label style="font-size:11px;color:#5f6368;display:block;margin-bottom:6px">Message</label>
-    <textarea id="body" rows="5">&lt;p&gt;Bonjour {prenom},&lt;/p&gt;&lt;p&gt;&lt;/p&gt;&lt;p&gt;—&lt;/p&gt;</textarea>
+    <label style="font-size:12px;color:#5f6368;display:block;margin-bottom:6px">Message</label>
+    <div class="editor-toolbar">
+      <button onclick="execCmd('bold')" title="Gras"><b>B</b></button>
+      <button onclick="execCmd('italic')" title="Italique"><i>I</i></button>
+      <button onclick="execCmd('insertUnorderedList')" title="Liste">•</button>
+      <button onclick="insertLink()" title="Lien">🔗</button>
+    </div>
+    <div id="editorBody" class="editor-body" contenteditable="true" placeholder="Bonjour {prenom}, ..."></div>
     <button class="btn-primary" id="btnQueue">Ajouter à la file d'envoi</button>
     <div class="btn-row">
       <button class="btn-success" id="btnStart" style="flex:1">Démarrer l'envoi</button>

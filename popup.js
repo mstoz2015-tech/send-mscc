@@ -71,7 +71,8 @@ function clearCsv() { csvData=[]; csvColumns=[]; csvFileName=""; document.getEle
 
 function addToQueue() {
   const cid = document.getElementById("sendCampaign").value;
-  const subject = document.getElementById("subject").value, body = document.getElementById("body").value;
+  const subject = document.getElementById("subject").value;
+  const body = document.getElementById("editorBody").innerHTML;
   if (!cid) return alert("Sélectionnez une campagne");
   if (!subject) return alert("Objet requis");
   let recipients = [];
@@ -104,7 +105,7 @@ function loadCampaignsForSend() {
 function onCampaignSelect() {
   chrome.runtime.sendMessage({ action:"getCampaigns" }, camps => {
     const c = camps.find(x => x.id === document.getElementById("sendCampaign").value);
-    if (c) { document.getElementById("subject").value = c.subject || ""; document.getElementById("body").value = c.body || ""; }
+    if (c) { document.getElementById("subject").value = c.subject || ""; document.getElementById("editorBody").innerHTML = c.body || ""; }
   });
 }
 
@@ -160,14 +161,20 @@ function openCampaignModal(camp) {
       '<label>Nom</label><input id="modCampName" value="'+(camp?camp.name:"")+'" placeholder="Ex: Relance Janvier">'+
       '<label>Expéditeur</label><select id="modCampSender">'+sOptions+'</select>'+
       '<label>Objet par défaut</label><input id="modCampSubject" value="'+(camp?camp.subject:"")+'" placeholder="Bonjour {prenom}">'+
-      '<label>Message par défaut</label><textarea id="modCampBody" rows="4">'+(camp?camp.body:"")+'</textarea>';
+      '<label>Message par défaut</label>'+
+      '<div class="editor-toolbar" style="margin-top:0">'+
+      '<button onclick="execCmdModal(\'bold\')" title="Gras"><b>B</b></button>'+
+      '<button onclick="execCmdModal(\'italic\')" title="Italique"><i>I</i></button>'+
+      '<button onclick="execCmdModal(\'insertUnorderedList\')" title="Liste">•</button>'+
+      '</div>'+
+      '<div id="modCampBodyEditor" class="editor-body" contenteditable="true" placeholder="Message par défaut..." style="min-height:80px">'+(camp?camp.body:"")+'</div>';
     document.getElementById("btnModalSave").onclick = () => {
       const c = {
         id: document.getElementById("modCampId").value || "camp_"+Date.now(),
         name: document.getElementById("modCampName").value,
         senderId: document.getElementById("modCampSender").value,
         subject: document.getElementById("modCampSubject").value,
-        body: document.getElementById("modCampBody").value,
+        body: document.getElementById("modCampBodyEditor").innerHTML,
         stats: camp ? camp.stats : { sent:0, opens:0, clicks:0 },
         createdAt: camp ? camp.createdAt : Date.now()
       };
@@ -234,6 +241,20 @@ function refreshAll() {
     container.querySelectorAll(".stop-q").forEach(b => b.addEventListener("click", () => chrome.runtime.sendMessage({ action:"stopSending", campaignId:b.dataset.cid }, refreshAll)));
   });
 }
+
+// === Rich text editor helpers ===
+function execCmd(cmd) { document.execCommand(cmd, false, null); document.getElementById("editorBody").focus(); }
+function insertLink() {
+  const url = prompt("URL du lien :", "https://");
+  if (url) document.execCommand("createLink", false, url);
+}
+// Global for HTML onclick
+window.execCmd = execCmd;
+window.insertLink = insertLink;
+
+// Modal editor helper
+function execCmdModal(cmd) { document.execCommand(cmd, false, null); }
+window.execCmdModal = execCmdModal;
 
 // === Config ===
 function loadConfig() {
