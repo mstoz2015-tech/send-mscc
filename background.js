@@ -1,5 +1,5 @@
 // MSCC Send — Background Worker
-const API_URL = "https://mscc-api.vercel.app/api/send";
+const API_URL = "https://send.mscc.lu/api/send";
 
 let queue = [];
 let sending = false;
