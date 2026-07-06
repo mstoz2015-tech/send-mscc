@@ -9,7 +9,13 @@ document.addEventListener("DOMContentLoaded", () => {
   if (inp) inp.addEventListener("change", e => { if (e.target.files[0]) handleFile(e.target.files[0]); });
   const btnQueue = document.getElementById("btnQueue"), btnStart = document.getElementById("btnStart"), btnClear = document.getElementById("btnClear");
   if (btnQueue) btnQueue.addEventListener("click", addToQueue);
-  if (btnStart) btnStart.addEventListener("click", () => chrome.runtime.sendMessage({ action:"startSending", campaignId:document.getElementById("sendCampaign").value }, refreshAll));
+  if (btnStart) btnStart.addEventListener("click", () => {
+    const cid = document.getElementById("sendCampaign").value;
+    chrome.runtime.sendMessage({ action:"startSending", campaignId:cid }, () => {
+      alert("✅ Envoi démarré !\n\nLes emails seront envoyés automatiquement avec le délai configuré.\n\nSurveillez l'onglet Stats pour suivre la progression.");
+      refreshAll();
+    });
+  });
   if (btnClear) btnClear.addEventListener("click", () => { if(confirm("Vider ?")) chrome.runtime.sendMessage({ action:"clearQueue", campaignId:document.getElementById("sendCampaign").value }, refreshAll); });
   document.getElementById("btnAddCampaign").addEventListener("click", () => openCampaignModal());
   document.getElementById("btnAddSender").addEventListener("click", () => openSenderModal());
@@ -79,9 +85,9 @@ function openCampaignModal(camp){document.getElementById("modalOverlay").classLi
   });
 }
 function openSenderModal(snd){document.getElementById("modalOverlay").classList.remove("hidden");document.getElementById("modalTitle").textContent=snd?"Modifier":"Nouvel expéditeur";
-  document.getElementById("modalFields").innerHTML='<input id="modSndId" type="hidden" value="'+(snd?snd.id:"")+'"><label>Nom</label><input id="modSndName" value="'+(snd?snd.name:"")+'"><label>SMTP</label><input id="modSndSmtp" value="'+(snd?snd.smtp:"smtp.stackmail.com")+'"><label>Port</label><input id="modSndPort" type="number" value="'+(snd?snd.port:465)+'"><label>Email</label><input id="modSndUser" value="'+(snd?snd.user:"")+'"><label>Nom affiché</label><input id="modSndSender" value="'+(snd?snd.senderName:"Martin")+'">';
+  document.getElementById("modalFields").innerHTML='<input id="modSndId" type="hidden" value="'+(snd?snd.id:"")+'"><label>Nom</label><input id="modSndName" value="'+(snd?snd.name:"")+'"><label>SMTP</label><input id="modSndSmtp" value="'+(snd?snd.smtp:"smtp.stackmail.com")+'"><label>Port</label><input id="modSndPort" type="number" value="'+(snd?snd.port:465)+'"><label>Email</label><input id="modSndUser" value="'+(snd?snd.user:"")+'"><label>Mot de passe SMTP</label><input id="modSndPass" type="password" value="'+(snd?snd.pass:"")+'"><label>Nom affiché</label><input id="modSndSender" value="'+(snd?snd.senderName:"Martin")+'">';
   document.getElementById("btnModalSave").onclick=()=>{
-    const s={id:document.getElementById("modSndId").value||document.getElementById("modSndName").value.toLowerCase().replace(/\s+/g,"-"),name:document.getElementById("modSndName").value,smtp:document.getElementById("modSndSmtp").value,port:parseInt(document.getElementById("modSndPort").value)||465,user:document.getElementById("modSndUser").value,senderName:document.getElementById("modSndSender").value};
+    const s={id:document.getElementById("modSndId").value||document.getElementById("modSndName").value.toLowerCase().replace(/\s+/g,"-"),name:document.getElementById("modSndName").value,smtp:document.getElementById("modSndSmtp").value,port:parseInt(document.getElementById("modSndPort").value)||465,user:document.getElementById("modSndUser").value,pass:document.getElementById("modSndPass").value,senderName:document.getElementById("modSndSender").value};
     if(!s.name||!s.user)return alert("Nom et email requis");chrome.runtime.sendMessage({action:"saveSender",sender:s},()=>{closeModal();refreshSenders();});
   };
 }

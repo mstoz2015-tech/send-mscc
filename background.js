@@ -4,8 +4,8 @@ const API_URL = "https://send.mscc.lu/api/send";
 let queues = {};
 
 const DEFAULT_SENDERS = [
-  { id: "vendirect", name: "Vendirect.lu", smtp: "smtp.stackmail.com", port: 465, user: "hello@vendirect.lu", senderName: "Martin" },
-  { id: "together", name: "Together Immo", smtp: "smtp.stackmail.com", port: 465, user: "martin@together-immo.lu", senderName: "Martin" }
+  { id: "vendirect", name: "Vendirect.lu", smtp: "smtp.stackmail.com", port: 465, user: "hello@vendirect.lu", pass: "Schouwi@9696!", senderName: "Martin" },
+  { id: "together", name: "Together Immo", smtp: "smtp.stackmail.com", port: 465, user: "martin@together-immo.lu", pass: "London@2003!", senderName: "Martin" }
 ];
 
 const DEFAULT_CAMPAIGNS = [
@@ -111,9 +111,18 @@ async function startSending(campaignId) {
 
     const email = q.items[0];
     try {
+      // Look up sender SMTP config
+      const senderData = await chrome.storage.local.get(["senders"]);
+      const sender = (senderData.senders || []).find(s => s.id === senderId);
+      const smtpConfig = sender ? { host: sender.smtp, port: sender.port, user: sender.user, pass: sender.pass || "", senderName: sender.senderName } : null;
+
       const res = await fetch(API_URL, {
         method: "POST", headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ sender: senderId, recipients: email.to, subject: email.subject, body: email.body, delay: 0 })
+        body: JSON.stringify({
+          smtp: smtpConfig,
+          recipients: email.to, subject: email.subject, body: email.body,
+          campaign: campaignId, delay: 0
+        })
       });
       const result = await res.json();
       if (result.sent > 0) {
