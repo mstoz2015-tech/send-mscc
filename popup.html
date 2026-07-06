@@ -91,6 +91,9 @@ button{padding:8px 14px;border-radius:6px;border:none;cursor:pointer;font-weight
     </div>
     <input type="file" id="csvInput" accept=".csv" class="hidden">
     <p id="csvInfo" style="font-size:10px;color:#16a34a;margin-bottom:6px" class="hidden"></p>
+    <div id="csvPreview" class="hidden" style="background:#f8fafc;border-radius:6px;padding:8px;margin-bottom:8px;max-height:150px;overflow-x:auto;overflow-y:auto">
+      <table id="csvRows" style="width:100%;border-collapse:collapse;font-size:11px"></table>
+    </div>
 
     <div class="vars-hint">
       💡 Variables : <code>{email}</code> <code>{prenom}</code> <code>{societe}</code> — remplacées automatiquement

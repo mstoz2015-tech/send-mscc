@@ -1,6 +1,7 @@
 // MSCC Send v2 — Popup
 let csvData = [];
 let csvColumns = [];
+let csvFileName = "";
 
 document.addEventListener("DOMContentLoaded", () => {
   // Tabs
@@ -61,6 +62,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
 function handleFile(file) {
   if (!file || !file.name.endsWith(".csv")) return alert("Format CSV requis");
+  csvFileName = file.name;
   const reader = new FileReader();
   reader.onload = (e) => {
     const lines = e.target.result.split("\n").filter(l => l.trim());
@@ -72,11 +74,33 @@ function handleFile(file) {
       csvColumns.forEach((c, i) => row[c] = vals[i] || "");
       return row;
     });
-    const info = document.getElementById("csvInfo");
-    info.textContent = "✅ " + csvData.length + " contacts chargés — colonnes : " + csvColumns.join(", ");
-    info.classList.remove("hidden");
+    showCsvPreview();
   };
   reader.readAsText(file);
+}
+
+function showCsvPreview() {
+  const info = document.getElementById("csvInfo");
+  const preview = document.getElementById("csvPreview");
+  const rows = document.getElementById("csvRows");
+
+  info.innerHTML = "📄 <b>" + csvFileName + "</b> — " + csvData.length + " contacts — colonnes : <code>" + csvColumns.join(", ") + "</code>";
+  info.classList.remove("hidden");
+  preview.classList.remove("hidden");
+
+  // Show first 5 rows preview
+  const headerHtml = "<tr style='font-weight:600'>" + csvColumns.map(c => "<td style='padding:2px 6px;border-bottom:1px solid #e2e8f0'>" + c + "</td>").join("") + "</tr>";
+  const bodyHtml = csvData.slice(0, 5).map(r =>
+    "<tr>" + csvColumns.map(c => "<td style='padding:2px 6px;font-size:10px;max-width:120px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap'>" + (r[c] || "") + "</td>").join("") + "</tr>"
+  ).join("");
+  rows.innerHTML = headerHtml + bodyHtml;
+}
+
+function clearCsv() {
+  csvData = []; csvColumns = []; csvFileName = "";
+  document.getElementById("csvInfo").classList.add("hidden");
+  document.getElementById("csvPreview").classList.add("hidden");
+  document.getElementById("csvInput").value = "";
 }
 
 function addToQueue() {
@@ -103,8 +127,7 @@ function addToQueue() {
   if (!recipients.length) return alert("Aucune adresse valide");
   chrome.runtime.sendMessage({ action: "addToQueue", emails: recipients }, res => {
     alert("✅ " + res.queued + " emails ajoutés");
-    csvData = []; csvColumns = [];
-    document.getElementById("csvInfo").classList.add("hidden");
+    clearCsv();
     document.getElementById("subject").value = "";
     refreshStats();
   });
